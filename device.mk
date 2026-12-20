@@ -19,11 +19,16 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/compression.mk)
 # Configure emulated_storage.mk
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
-# Configure twrp / pbrp common.mk
-# (auto-detect which recovery manifest is in use: OrangeFox/TWRP trees ship
-#  vendor/twrp, PBRP's manifest_pb ships vendor/pb)
+# Configure the recovery common.mk.
+# OrangeFox/TWRP trees ship vendor/twrp; PBRP's manifest_pb ships vendor/pb and
+# links vendor/twrp/config/common.mk -> vendor/pb/config/common.mk, so inherit
+# exactly ONE of them (including both doubles += variables such as
+# TW_OVERRIDE_SYSTEM_PROPS and breaks the recovery build).
+ifneq ($(wildcard vendor/pb/config/common.mk),)
+$(call inherit-product, vendor/pb/config/common.mk)
+else
 $(call inherit-product-if-exists, vendor/twrp/config/common.mk)
-$(call inherit-product-if-exists, vendor/pb/config/common.mk)
+endif
 
 PRODUCT_PACKAGES += \
     bootctrl.nubia_sm8650.recovery \
