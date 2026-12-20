@@ -20,13 +20,15 @@
 FDEVICE="NX721J"
 
 fox_get_target_device() {
-local chkdev=$(echo "$BASH_SOURCE" | grep \"$FDEVICE\")
+local chkdev
+chkdev=$(echo "$BASH_SOURCE" | grep "$FDEVICE" || true)
    if [ -n "$chkdev" ]; then
       FOX_BUILD_DEVICE="$FDEVICE"
    else
-      chkdev=$(set | grep BASH_ARGV | grep \"$FDEVICE\")
-      [ -n "$chkdev" ] && FOX_BUILD_DEVICE="$FDEVICE"
+      chkdev=$(set | grep BASH_ARGV | grep "$FDEVICE" || true)
+      if [ -n "$chkdev" ]; then FOX_BUILD_DEVICE="$FDEVICE"; fi
    fi
+   return 0
 }
 
 if [ -z "$1" -a -z "$FOX_BUILD_DEVICE" ]; then
